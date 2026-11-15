@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RouteShare – Live Demo | Team Piggyback</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--ink:#1d1b2e;--mute:#675f80;--pri:#6c4ee3;--pri2:#ece8fd;--ok:#12805a;--bad:#c2410c;--line:#e0dcf0;--map:#f3f5fb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131f;--card:#1f1c2e;--ink:#f0eefb;--mute:#aaa6c4;--pri:#9a82ff;--pri2:#2b2548;--ok:#3ecf94;--bad:#f59a63;--line:#38334f;--map:#191728}}
+:root[data-theme="dark"]{--bg:#15131f;--card:#1f1c2e;--ink:#f0eefb;--mute:#aaa6c4;--pri:#9a82ff;--pri2:#2b2548;--ok:#3ecf94;--bad:#f59a63;--line:#38334f;--map:#191728}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 32px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;margin:0;letter-spacing:-.3px}h1 span{color:var(--pri)}
+.tag{color:var(--mute);margin:2px 0 0;font-size:14px}
+.by{background:var(--pri2);color:var(--pri);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.st{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 6px;text-align:center;font-size:13px;font-weight:600;color:var(--mute);cursor:default}
+.st b{display:block;font-size:11px;font-weight:600;opacity:.8}
+.st.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.st.done{color:var(--ok);cursor:pointer}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.steps .st{font-size:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+svg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+h2{font-size:18px;margin:0 0 4px}p{margin:4px 0 10px;color:var(--mute)}
+.req{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:8px 0}
+.req.best{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.req.skip{opacity:.65}
+.badge{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.req small{display:block;color:var(--mute)}.req .r{margin-left:auto;text-align:right;font-weight:700;white-space:nowrap}
+button{font:inherit;font-weight:700;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;width:100%;margin-top:8px}
+button.alt{background:var(--pri2);color:var(--pri)}
+button:disabled{opacity:.5;cursor:default}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--pri2);color:var(--pri);margin:0 6px 6px 0}
+.chip.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.otp{font:700 26px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;background:var(--pri2);color:var(--pri);padding:10px 14px;border-radius:10px;display:inline-block;margin:6px 0}
+input{font:700 20px ui-monospace,Menlo,monospace;letter-spacing:6px;width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.err{color:var(--bad);font-weight:600;min-height:20px;font-size:13px}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.row.t{border:0;font-weight:800;font-size:17px;color:var(--ok)}
+.stars span{font-size:30px;cursor:pointer;color:var(--line)}.stars span.on{color:#f0a400}
+.note{text-align:center;color:var(--mute);font-size:12.5px;margin-top:16px}
+.route{fill:none;stroke:var(--mute);stroke-width:3;stroke-dasharray:7 7;opacity:.7}
+.path{fill:none;stroke:var(--pri);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.pin{fill:var(--pri)}.pin.o{opacity:.3}.pt{fill:#fff;font:700 12px sans-serif;text-anchor:middle}
+.lab{fill:var(--ink);font:600 12px sans-serif}.grd{stroke:var(--line)}
+</style></head><body><div class="wrap">
+<header><div><h1>Route<span>Share</span></h1><p class="tag">Deliveries that travel with commuters · interactive concept demo</p></div><span class="by">Team Piggyback · Hack for Social Cause</span></header>
+<div class="steps" id="steps"></div>
+<div class="grid"><div class="card"><svg id="map" viewBox="0 0 600 380" role="img" aria-label="Map showing commuter route and parcel requests"></svg>
+<div class="leg"><span>● Pickup</span><span>■ Drop-off</span><span>┄ Commuter’s usual route</span><span style="color:var(--pri)">━ Route with detour</span></div></div>
+<div class="card" id="panel"></div></div>
+<p class="note">Prototype with sample data for demonstration. Prices, distances and OTPs are illustrative.</p></div>
+<script>
+const R=[[60,310],[200,270],[330,200],[420,120],[540,70]],K=.01,NS='http://www.w3.org/2000/svg';
+const Q=[{id:'A',item:'Tiffin box',from:'Sharma Sweets (small vendor)',to:'Sector 6 home',p:[170,235],q:[390,150]},
+{id:'B',item:'Library books',from:'Student hostel',to:'Town library',p:[250,330],q:[480,150]},
+{id:'C',item:'Medicines',from:'Pharmacy',to:'Old city',p:[470,60],q:[120,200]}];
+const seg=R.slice(1).map((b,i)=>Math.hypot(b[0]-R[i][0],b[1]-R[i][1])),cum=[0];seg.forEach((l,i)=>cum.push(cum[i]+l));
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function near(pt){let best={d:1e9};for(let i=0;i<seg.length;i++){const a=R[i],b=R[i+1],dx=b[0]-a[0],dy=b[1]-a[1];
+let t=Math.max(0,Math.min(1,((pt[0]-a[0])*dx+(pt[1]-a[1])*dy)/(dx*dx+dy*dy)));const x=a[0]+t*dx,y=a[1]+t*dy,d=Math.hypot(pt[0]-x,pt[1]-y);
+if(d<best.d)best={d,s:cum[i]+t*seg[i]}}return best}
+Q.forEach(r=>{const a=near(r.p),b=near(r.q);r.sp=a.s;r.sq=b.s;r.detour=(a.d+b.d)*2*K;r.ok=a.s<b.s;r.km=dist(r.p,r.q)*K;r.fare=Math.round(25+10*r.km)});
+const elig=Q.filter(r=>r.ok).sort((a,b)=>a.detour-b.detour),best=elig[0];
+let step=1,max=1,ph=0,pos=0,rate=0,fp=null,lenP=0,lenQ=0,busy=false;
+const OTP=['4821','7305'];
+function buildPath(){const pts=[R[0]];for(let s=0;s<=cum[cum.length-1];s+=4){const i=Math.min(seg.length-1,cum.findIndex((c,k)=>k<seg.length&&s<=cum[k+1]));const t=(s-cum[i])/seg[i];pts.push([R[i][0]+t*(R[i+1][0]-R[i][0]),R[i][1]+t*(R[i+1][1]-R[i][1])].map(Math.round));pts[pts.length-1].s=s}
+const out=[R[0]];pts.forEach(p=>{if(p.s!==undefined&&p.s<best.sp)out.push(p)});out.push(best.p);pts.forEach(p=>{if(p.s>best.sp&&p.s<best.sq)out.push(p)});out.push(best.q);pts.forEach(p=>{if(p.s>best.sq)out.push(p)});out.push(R[4]);
+let L=0,lp,lq;out.forEach((p,i)=>{if(i)L+=dist(p,out[i-1]);if(p===best.p)lp=L;if(p===best.q)lq=L});lenP=lp;lenQ=lq;return out}
+let pathPts=null;
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;return e}
+function drawMap(){const m=document.getElementById('map');m.innerHTML='';
+for(let x=0;x<=600;x+=40)m.append(el('line',{x1:x,y1:0,x2:x,y2:380,class:'grd'}));for(let y=0;y<=380;y+=40)m.append(el('line',{x1:0,y1:y,x2:600,y2:y,class:'grd'}));
+m.append(el('polyline',{points:R.join(' '),class:'route'}));
+if(step>=2&&best){pathPts=buildPath();fp=el('path',{d:'M'+pathPts.join('L'),class:'path',id:'fp'});m.append(fp)}
+Q.forEach(r=>{const on=step===1||r===best,c=on?'pin':'pin o';
+m.append(el('circle',{cx:r.p[0],cy:r.p[1],r:12,class:c}),el('text',{x:r.p[0],y:r.p[1]+4,class:'pt'},r.id),
+el('rect',{x:r.q[0]-11,y:r.q[1]-11,width:22,height:22,rx:4,class:c}),el('text',{x:r.q[0],y:r.q[1]+4,class:'pt'},r.id));
+if(step>=2&&r===best){m.append(el('text',{x:r.p[0]+16,y:r.p[1]+4,class:'lab'},'Pickup'),el('text',{x:r.q[0]+16,y:r.q[1]+4,class:'lab'},'Drop-off'))}});
+m.append(el('text',{x:R[0][0]-6,y:R[0][1]+26,class:'lab'},'Start'),el('text',{x:R[4][0]-60,y:R[4][1]-14,class:'lab'},'Destination'));
+const mk=el('text',{id:'mk','font-size':26,'text-anchor':'middle'},'🛵');m.append(mk);place(pos)}
+function place(L){const mk=document.getElementById('mk');let p=R[0];if(fp)p=fp.getPointAtLength(L);mk.setAttribute('x',p.x??p[0]);mk.setAttribute('y',(p.y??p[1])-8)}
+function go(to,cb){busy=true;render();const from=pos,t0=performance.now(),d=Math.max(900,Math.abs(to-from)*9);
+(function f(n){const k=Math.min(1,(n-t0)/d);pos=from+(to-from)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);place(pos);k<1?requestAnimationFrame(f):(busy=false,cb())})(t0)}
+function stepsUI(){const n=['Request','Match','Deliver','Pay & rate'];document.getElementById('steps').innerHTML=n.map((t,i)=>`<div class="st ${i+1===step?'on':i+1<=max?'done':''}" data-i="${i+1}"><b>STEP ${i+1}</b>${t}</div>`).join('')}
+document.getElementById('steps').onclick=e=>{const s=e.target.closest('.st');if(s&&!busy&&+s.dataset.i<=max){step=+s.dataset.i;if(step<3){ph=0;pos=0}render()}};
+const P=()=>document.getElementById('panel');
+function panel(){let h='';
+if(step===1){h=`<h2>1 · Senders post requests</h2><p>A commuter drives Start → Destination every day. Three neighbours need something delivered.</p>`+Q.map(r=>`<div class="req"><span class="badge">${r.id}</span><div>${r.item}<small>${r.from} → ${r.to}</small></div><div class="r">₹${r.fare}</div></div>`).join('')+`<button id="n">Find the best match →</button>`}
+if(step===2){h=`<h2>2 · Smallest detour wins</h2><p>RouteShare checks every request against the commuter’s route and direction.</p>`+Q.map(r=>`<div class="req ${r===best?'best':!r.ok?'skip':''}"><span class="badge">${r.id}</span><div>${r.item}<small>${r.ok?(r===best?'Best fit – on the way':'Needs a bigger detour'):'Opposite direction – skipped'}</small></div><div class="r">${r.ok?'+'+r.detour.toFixed(1)+' km':'—'}</div></div>`).join('')+`<button id="n">Commuter accepts request ${best.id} →</button>`}
+if(step===3){const s=['Accepted. The commuter heads to the pickup point.','At the pickup. The sender shares an OTP.','Parcel picked up and on its way.','At the drop-off. The receiver shares an OTP.','Delivered safely. ✅'][ph];
+h=`<h2>3 · Safe pickup &amp; drop</h2><p>${s}</p><span class="chip ok">✓ Sender ID verified</span><span class="chip ok">✓ Commuter ID verified</span>`;
+if(ph===1||ph===3){const i=ph===1?0:1;h+=`<div><small style="color:var(--mute)">${ph===1?'Sender’s':'Receiver’s'} OTP (shown on their phone)</small><br><span class="otp">${OTP[i]}</span></div><input id="o" inputmode="numeric" maxlength="4" placeholder="Enter OTP" aria-label="Enter OTP"><div class="err" id="e"></div><button id="v">Verify OTP</button>`}
+else if(ph===0)h+=`<button id="n" ${busy?'disabled':''}>Start trip to pickup</button>`;
+else if(ph===4)h+=`<button id="n">Continue to payment →</button>`}
+if(step===4){const c=Math.round(best.fare*.12),f=Math.round(best.detour*3),e=best.fare-c;
+h=`<h2>4 · Pay &amp; rate</h2><p>The fare is split automatically. No fleet, no extra trip.</p><div class="row"><span>Sender paid</span><span>₹${best.fare}</span></div><div class="row"><span>RouteShare commission (12%)</span><span>−₹${c}</span></div><div class="row"><span>Extra fuel for detour (est.)</span><span>−₹${f}</span></div><div class="row t"><span>Commuter’s net earning</span><span>₹${e-f}</span></div>
+<p style="margin-top:12px">Rate this delivery</p><div class="stars" id="s">${[1,2,3,4,5].map(i=>`<span data-v="${i}" class="${i<=rate?'on':''}">★</span>`).join('')}</div><span class="chip">1 extra delivery trip avoided</span><span class="chip">${best.detour.toFixed(1)} km detour only</span><button class="alt" id="r">↺ Replay demo</button>`}
+return h}
+function render(){stepsUI();drawMap();P().innerHTML=panel();const n=document.getElementById('n');
+if(n)n.onclick=()=>{if(busy)return;
+if(step<3){step++;max=Math.max(max,step);if(step===3){ph=0;pos=0}render()}
+else if(step===3){if(ph===0)go(lenP,()=>{ph=1;render()});else if(ph===4){step=4;max=4;render()}}};
+const v=document.getElementById('v');if(v)v.onclick=()=>{const i=ph===1?0:1,o=document.getElementById('o');
+if(o.value!==OTP[i]){document.getElementById('e').textContent='Wrong OTP. Ask the '+(i?'receiver':'sender')+' to check the code.';return}
+if(ph===1){ph=2;go(lenQ,()=>{ph=3;render()})}else{ph=2;go(fp.getTotalLength(),()=>{ph=4;render()})}};
+const r=document.getElementById('r');if(r)r.onclick=()=>{step=1;max=1;ph=0;pos=0;rate=0;render()};
+const s=document.getElementById('s');if(s)s.onclick=e=>{if(e.target.dataset.v){rate=+e.target.dataset.v;render()}}}
+render();
+</script></body></html>

@@ -3,72 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>RouteShare - Crowdsourced On-the-Way Delivery</title>
+  <title>RouteShare - Crowdsourced Community Delivery</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Leaflet CSS & JS (Interactive OpenStreetMap) -->
+  <!-- Leaflet CSS & JS (Interactive Map) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Canvas Confetti -->
+  <!-- Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0fdf4',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-            },
-            primary: {
-              50: '#eff6ff',
-              500: '#2563eb',
-              600: '#1d4ed8',
-              700: '#1e40af',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    
     @keyframes pulse-ring {
       0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
-      70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
       100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
     }
-    .pulse-avatar { animation: pulse-ring 2s infinite; }
-    
-    .custom-div-icon {
-      background: transparent;
-      border: none;
-    }
+    .pulse-scooter { animation: pulse-ring 2s infinite; }
+    .custom-icon { background: transparent; border: none; }
   </style>
 </head>
 <body class="bg-slate-900 text-slate-800 min-h-screen flex items-center justify-center p-0 md:p-6 font-sans">
 
-  <!-- DESKTOP PHONE CONTAINER WRAPPER -->
+  <!-- PHONE CONTAINER -->
   <div class="w-full max-w-md h-screen md:h-[840px] bg-slate-50 md:rounded-[40px] shadow-2xl flex flex-col overflow-hidden relative border-0 md:border-[10px] md:border-slate-800">
     
-    <!-- SMARTPHONE SPEAKER & CAMERA NOTCH -->
-    <div class="hidden md:flex justify-center items-center h-5 bg-slate-800 w-full shrink-0 z-50">
-      <div class="w-16 h-3 bg-slate-900 rounded-full flex items-center justify-center">
-        <div class="w-2 h-2 rounded-full bg-slate-700 mr-2"></div>
-        <div class="w-6 h-1 rounded-full bg-slate-700"></div>
-      </div>
-    </div>
-
-    <!-- MOBILE STATUS BAR -->
+    <!-- TOP STATUS BAR -->
     <div class="bg-white px-5 pt-2 pb-1 flex justify-between items-center text-[11px] font-semibold text-slate-700 shrink-0 border-b border-slate-100 z-40">
       <span>9:41 AM</span>
       <div class="flex items-center space-x-1.5 text-slate-800">
@@ -78,302 +42,195 @@
       </div>
     </div>
 
-    <!-- APP TOP BAR -->
-    <header class="bg-white px-4 py-2.5 flex justify-between items-center border-b border-slate-100 shrink-0 shadow-xs z-30">
+    <!-- APP HEADER -->
+    <header class="bg-white px-4 py-3 flex justify-between items-center border-b border-slate-200 shrink-0 z-30">
       <div class="flex items-center space-x-2">
         <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/30">
           <i data-lucide="package" class="w-4 h-4"></i>
         </div>
         <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-base font-extrabold text-slate-900 tracking-tight">RouteShare</h1>
-            <span class="bg-blue-600 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full">LIVE APP</span>
-          </div>
-          <div class="flex items-center gap-1 text-[10px] text-slate-500 font-medium">
-            <i data-lucide="map-pin" class="w-2.5 h-2.5 text-rose-500"></i>
-            <span>Bahadurgarh Campus Corridor</span>
-          </div>
+          <h1 class="text-base font-extrabold text-slate-900 tracking-tight leading-none">RouteShare</h1>
+          <span class="text-[10px] text-slate-500 font-medium">Bahadurgarh Campus Corridor</span>
         </div>
       </div>
 
-      <div class="flex items-center space-x-1.5">
-        <button onclick="resetDemoData()" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900 text-xs flex items-center gap-1" title="Reset Demo Data">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-        </button>
-        <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center border border-blue-200">
-          D
-        </div>
-      </div>
+      <!-- Quick Reset demo data -->
+      <button onclick="resetData()" class="text-[11px] text-slate-400 hover:text-slate-700 flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg transition" title="Reset Demo">
+        <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset
+      </button>
     </header>
 
-    <!-- MAIN BODY -->
-    <main class="flex-1 overflow-y-auto relative bg-slate-50 flex flex-col" id="app-body">
-
-      <!-- SCREEN 1: EXPLORE & FEED -->
-      <div id="screen-explore" class="p-4 space-y-4">
-        
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-3.5 rounded-2xl shadow-sm relative overflow-hidden">
-          <div class="relative z-10">
-            <div class="flex items-center gap-1.5 mb-1">
-              <span class="bg-emerald-400 text-slate-900 text-[9px] font-black uppercase px-1.5 py-0.2 rounded">Zero Fleet Cost</span>
-              <span class="text-blue-100 text-xs">• Hack for Social Cause</span>
-            </div>
-            <h3 class="text-sm font-bold leading-tight">Parcels riding on daily commutes</h3>
-            <p class="text-[11px] text-blue-100 mt-0.5">Empowering local street food & student commuters.</p>
-          </div>
-          <i data-lucide="bike" class="w-20 h-20 text-white/10 absolute -right-3 -bottom-3"></i>
-        </div>
-
-        <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200/80 shadow-xs">
-          <div>
-            <h4 class="text-xs font-bold text-slate-800">Need to send a parcel or food?</h4>
-            <p class="text-[10px] text-slate-500">Post details to match with student commuters</p>
-          </div>
-          <button onclick="openPostModal()" class="bg-blue-600 hover:bg-blue-700 active:scale-95 transition text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow-xs shadow-blue-500/30">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Post Parcel
-          </button>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1">
-              <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-500 animate-pulse"></i>
-              Available On-The-Way Parcels (<span id="feed-count">3</span>)
-            </h3>
-            <span class="text-[10px] text-slate-400">Live corridor feed</span>
-          </div>
-
-          <div id="parcels-feed-list" class="space-y-3">
-          </div>
-        </div>
-
+    <!-- THE CORE ROLE SWITCHER: SENDER vs COMMUTER -->
+    <div class="bg-slate-200 p-1.5 shrink-0 z-30 border-b border-slate-300/80">
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-300/60 p-1 rounded-xl text-xs font-bold">
+        <button onclick="setRole('sender')" id="role-btn-sender" class="py-2 rounded-lg transition flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-xs">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>I Want to Send (Sender)</span>
+        </button>
+        <button onclick="setRole('commuter')" id="role-btn-commuter" class="py-2 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="bike" class="w-3.5 h-3.5"></i>
+          <span>I'm Traveling (Commuter)</span>
+        </button>
       </div>
+    </div>
 
-      <!-- SCREEN 2: LIVE MAP -->
-      <div id="screen-map" class="hidden h-full flex flex-col relative">
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 overflow-y-auto relative bg-slate-50 flex flex-col p-4 space-y-4" id="main-content">
+
+      <!-- ==================================================== -->
+      <!-- VIEW 1: SENDER VIEW                                  -->
+      <!-- ==================================================== -->
+      <div id="view-sender" class="space-y-4">
         
-        <div id="leaflet-map" class="w-full flex-1 z-0 min-h-[360px]"></div>
-
-        <div class="p-3 bg-white/95 backdrop-blur-md border-t border-slate-200 z-20 shadow-lg space-y-2">
-          
-          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-            <div class="flex items-center gap-2">
-              <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">
-                🛵
-              </div>
-              <div>
-                <div class="text-xs font-bold text-slate-900" id="map-commuter-label">Aman Kumar (Commuter)</div>
-                <div class="text-[10px] text-slate-500">Metro Station ➔ GC Bahadurgarh</div>
-              </div>
+        <!-- Post New Parcel Card -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="package-plus" class="w-4 h-4 text-blue-600"></i>
+                Send a Parcel / Local Food
+              </h3>
+              <p class="text-[10px] text-slate-400 mt-0.5">Parcels ride with student commuters traveling that way</p>
             </div>
-            <span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
-              GPS Active
+            <span class="text-[9px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded-full border border-blue-200">
+              Sender Mode
             </span>
           </div>
 
-          <div id="map-detour-card" class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between">
+          <form onsubmit="handleSenderPost(event)" class="space-y-2.5 text-xs">
             <div>
-              <div class="text-[10px] uppercase font-bold text-emerald-800 tracking-wide flex items-center gap-1">
-                <i data-lucide="sparkles" class="w-3 h-3 text-emerald-600"></i> Smart Detour Found
-              </div>
-              <div class="text-xs font-extrabold text-slate-900 mt-0.5" id="detour-title">
-                Sharma Ji Chole Bhature ➔ Campus
-              </div>
-              <div class="text-[10px] text-emerald-700">
-                Extra Distance: <strong class="text-emerald-900">+0.4 km</strong> (~3 mins detour)
-              </div>
+              <label class="block font-bold text-slate-700 mb-0.5 text-[11px]">Item Description</label>
+              <input type="text" id="sender-item-title" required value="2 Packs Chole Bhature from Sharma Ji Stall" 
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium">
             </div>
-            <div class="text-right">
-              <div class="text-sm font-black text-emerald-600">₹45</div>
-              <div class="text-[9px] text-slate-400">Petrol Earnings</div>
-            </div>
-          </div>
 
-          <div class="flex gap-2">
-            <button onclick="startLiveGpsSimulation()" id="btn-simulate-gps" class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
-              <i data-lucide="play" class="w-3.5 h-3.5"></i>
-              Simulate Live Ride
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-0.5 text-[11px]">Category</label>
+                <select id="sender-item-cat" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 font-medium">
+                  <option value="Street Food">🍲 Local Street Food</option>
+                  <option value="Documents">📚 College Notes / Books</option>
+                  <option value="Medicine">💊 Medicine / Chemist</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-0.5 text-[11px]">Reward for Commuter</label>
+                <div class="relative">
+                  <span class="absolute left-2.5 top-2 text-slate-400 font-bold">₹</span>
+                  <input type="number" id="sender-item-reward" value="45" min="20" max="200" required 
+                    class="w-full pl-6 pr-2 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 font-bold text-emerald-700">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5 text-[11px]">Pickup Location (From)</label>
+              <input type="text" id="sender-item-pickup" required value="Main Market, Railway Road, Bahadurgarh" 
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5 text-[11px]">Drop-off Destination (To)</label>
+              <input type="text" id="sender-item-drop" required value="Government College Bahadurgarh Main Gate" 
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
+            </div>
+
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 mt-1">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              Post Parcel for Commuter Match
             </button>
-            <button onclick="acceptSelectedParcelFromMap()" id="btn-accept-map" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
-              <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
-              Accept & Deliver
-            </button>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- SCREEN 3: COMMUTER CONFIG -->
-      <div id="screen-commuter" class="hidden p-4 space-y-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
-              <i data-lucide="route" class="w-4 h-4 text-indigo-600"></i>
-              Daily Commute Details
-            </h3>
-            <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-bold">Commuter Mode</span>
-          </div>
-
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-1">Your Name</label>
-            <input type="text" id="commuter-input-name" value="Aman Kumar (BCA 2nd Year)" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
-          </div>
-
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-1">Daily Start Point (From)</label>
-            <input type="text" id="commuter-input-from" value="Bahadurgarh City Metro Station" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
-          </div>
-
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-1">Daily Destination (To)</label>
-            <input type="text" id="commuter-input-to" value="Government College Bahadurgarh Main Gate" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
-          </div>
-
-          <div class="flex gap-2 text-xs">
-            <div class="flex-1 bg-slate-50 p-2 rounded-lg border border-slate-200 text-center">
-              <span class="block text-[10px] text-slate-400">Mode</span>
-              <strong class="text-slate-800 text-[11px]">🛵 Bike / Scooter</strong>
-            </div>
-            <div class="flex-1 bg-slate-50 p-2 rounded-lg border border-slate-200 text-center">
-              <span class="block text-[10px] text-slate-400">Detour Limit</span>
-              <strong class="text-slate-800 text-[11px]">&lt; 1.5 km (Max 7m)</strong>
-            </div>
-          </div>
-
-          <button onclick="calculateAndShowOnMap()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-            <i data-lucide="map" class="w-3.5 h-3.5"></i>
-            View Matches on Live Map
-          </button>
+          </form>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
-            <span class="text-[10px] text-slate-500 uppercase font-semibold">Total Fuel Earned</span>
-            <div class="text-lg font-black text-emerald-600 mt-0.5">₹480</div>
-            <span class="text-[9px] text-slate-400">11 Parcels Delivered</span>
-          </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
-            <span class="text-[10px] text-slate-500 uppercase font-semibold">CO₂ Prevented</span>
-            <div class="text-lg font-black text-blue-600 mt-0.5">14.2 kg</div>
-            <span class="text-[9px] text-slate-400">Zero extra bike trips</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- SCREEN 4: ORDERS & OTP -->
-      <div id="screen-orders" class="hidden p-4 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1">
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-            Live Escrow Orders & OTP Handover
+        <!-- My Active Sent Parcels Section -->
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-600"></i>
+            My Sent Parcels & Handover Status
           </h3>
-          <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Escrow Active</span>
+          <div id="sender-parcels-container" class="space-y-3">
+          </div>
         </div>
 
-        <div id="orders-list-container" class="space-y-3">
+      </div>
+
+      <!-- ==================================================== -->
+      <!-- VIEW 2: COMMUTER VIEW                                -->
+      <!-- ==================================================== -->
+      <div id="view-commuter" class="hidden space-y-4">
+        
+        <!-- Commuter Route Header Card -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold">
+                🛵
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-slate-900">Aman Kumar (Student Commuter)</h4>
+                <p class="text-[10px] text-slate-500">Daily Route: Metro Station ➔ GC Bahadurgarh</p>
+              </div>
+            </div>
+            <span class="text-[9px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+              On Route
+            </span>
+          </div>
+
+          <!-- Matching notification -->
+          <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-2.5 flex items-center justify-between text-xs">
+            <div class="text-[11px] text-indigo-900 font-semibold flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Available Parcels On Your Way: <strong id="commuter-avail-count">1</strong></span>
+            </div>
+            <span class="text-[10px] text-indigo-600 font-bold">&lt; 1.5 km detour</span>
+          </div>
         </div>
+
+        <!-- Matched Delivery Card for Commuter -->
+        <div id="commuter-matched-section">
+        </div>
+
+        <!-- Interactive Map for Commuter Route & Detour -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="p-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-700">
+            <span class="flex items-center gap-1">
+              <i data-lucide="map" class="w-3.5 h-3.5 text-blue-600"></i> Live Detour Route Map
+            </span>
+            <span class="text-[10px] font-normal text-slate-500">OpenStreetMap GPS</span>
+          </div>
+          <div id="leaflet-map" class="w-full h-56 z-0"></div>
+          
+          <div class="p-2.5 bg-white border-t border-slate-100 flex gap-2">
+            <button onclick="simulateRide()" id="btn-ride-sim" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1 shadow-xs transition active:scale-95">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Simulate Live Ride
+            </button>
+          </div>
+        </div>
+
       </div>
 
     </main>
 
-    <!-- BOTTOM APP NAVIGATION -->
-    <nav class="bg-white border-t border-slate-200 px-3 py-1.5 flex justify-around items-center shrink-0 z-30 shadow-lg">
-      <button onclick="navigateTo('explore')" id="nav-btn-explore" class="flex flex-col items-center py-1 px-3 text-blue-600 font-bold transition">
-        <i data-lucide="package-search" class="w-4 h-4"></i>
-        <span class="text-[9px] mt-0.5">Explore</span>
-      </button>
-
-      <button onclick="navigateTo('map')" id="nav-btn-map" class="flex flex-col items-center py-1 px-3 text-slate-400 font-medium hover:text-slate-800 transition">
-        <div class="relative">
-          <i data-lucide="map" class="w-4 h-4"></i>
-          <span class="w-1.5 h-1.5 bg-rose-500 rounded-full absolute -top-0.5 -right-0.5 animate-ping"></span>
-        </div>
-        <span class="text-[9px] mt-0.5">Live Map</span>
-      </button>
-
-      <button onclick="navigateTo('commuter')" id="nav-btn-commuter" class="flex flex-col items-center py-1 px-3 text-slate-400 font-medium hover:text-slate-800 transition">
-        <i data-lucide="bike" class="w-4 h-4"></i>
-        <span class="text-[9px] mt-0.5">Commuter</span>
-      </button>
-
-      <button onclick="navigateTo('orders')" id="nav-btn-orders" class="flex flex-col items-center py-1 px-3 text-slate-400 font-medium hover:text-slate-800 transition relative">
-        <i data-lucide="shield-check" class="w-4 h-4"></i>
-        <span class="text-[9px] mt-0.5">Orders</span>
-        <span id="nav-orders-badge" class="bg-rose-500 text-white text-[8px] font-bold px-1 rounded-full absolute top-0.5 right-2">2</span>
-      </button>
-    </nav>
-
-    <!-- MODAL POST PARCEL -->
-    <div id="post-parcel-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl border border-slate-100 animate-in zoom-in-95">
-        <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
-          <h3 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-            <i data-lucide="package-plus" class="w-4 h-4 text-blue-600"></i>
-            Post a Live Parcel / Street Food
-          </h3>
-          <button onclick="closePostModal()" class="text-slate-400 hover:text-slate-600 p-1">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <form onsubmit="handlePostParcelSubmit(event)" class="space-y-2.5 text-xs">
-          <div>
-            <label class="block font-bold text-slate-700 mb-0.5">Item Name / Description</label>
-            <input type="text" id="new-item-title" required placeholder="e.g. 2 Packs Chole Bhature (Sharma Ji Stall)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500">
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block font-bold text-slate-700 mb-0.5">Category</label>
-              <select id="new-item-cat" class="w-full px-2 py-1.5 rounded-lg border border-slate-200">
-                <option value="Street Food">🍲 Street Food (Local)</option>
-                <option value="Documents">📚 College Notes / Books</option>
-                <option value="Pharmacy">💊 Medicine / Chemist</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-0.5">Reward (₹)</label>
-              <input type="number" id="new-item-reward" value="45" min="20" max="200" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200">
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-bold text-slate-700 mb-0.5">Pickup Location</label>
-            <input type="text" id="new-item-pickup" value="Main Market, Railway Road, Bahadurgarh" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200">
-          </div>
-
-          <div>
-            <label class="block font-bold text-slate-700 mb-0.5">Drop-off Destination</label>
-            <input type="text" id="new-item-drop" value="Government College Bahadurgarh Main Gate" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200">
-          </div>
-
-          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl mt-2 transition">
-            Post to Live Corridor Feed
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- MODAL OTP VERIFY -->
-    <div id="otp-verify-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <!-- MODAL: OTP ENTRY POPUP -->
+    <div id="otp-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-2xl text-center animate-in zoom-in-95">
-        <div id="otp-modal-badge" class="w-10 h-10 rounded-full mx-auto flex items-center justify-center mb-2 bg-blue-100 text-blue-600">
+        <div id="modal-icon" class="w-10 h-10 rounded-full mx-auto flex items-center justify-center mb-2 bg-blue-100 text-blue-600">
           <i data-lucide="key" class="w-5 h-5"></i>
         </div>
-        <h4 id="otp-modal-heading" class="text-sm font-bold text-slate-900">Handover OTP Verification</h4>
-        <p id="otp-modal-sub" class="text-[10px] text-slate-500 mt-0.5">Enter code shared by sender/receiver</p>
+        <h4 id="modal-title" class="text-sm font-bold text-slate-900">Enter Handover OTP</h4>
+        <p id="modal-desc" class="text-[10px] text-slate-500 mt-0.5">Collect OTP from person to confirm</p>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 my-3">
-          <div class="text-[9px] uppercase font-bold text-slate-400">Secret Verification Code</div>
-          <div id="otp-display-code" class="text-2xl font-mono font-black tracking-widest text-slate-800">----</div>
+          <div class="text-[9px] uppercase font-bold text-slate-400" id="modal-label">Handover Code</div>
+          <div id="modal-code-display" class="text-2xl font-mono font-black tracking-widest text-slate-800">----</div>
           <div class="text-[9px] text-slate-400">Pre-filled for fast jury demo</div>
         </div>
 
-        <input type="text" id="otp-modal-input" maxlength="4" class="w-full text-center text-lg font-mono font-bold tracking-widest py-1.5 rounded-lg border border-slate-300 mb-2">
-        <div id="otp-error" class="text-[10px] text-rose-600 font-bold hidden mb-2">Invalid code!</div>
+        <input type="text" id="modal-code-input" maxlength="4" class="w-full text-center text-lg font-mono font-bold tracking-widest py-1.5 rounded-lg border border-slate-300 mb-2">
+        <div id="modal-error" class="text-[10px] text-rose-600 font-bold hidden mb-2">Invalid code!</div>
 
-        <button onclick="confirmModalOtp()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-xs transition">
-          Confirm & Release Escrow
+        <button onclick="confirmOtpAction()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-xs transition">
+          Confirm Handover
         </button>
       </div>
     </div>
@@ -384,537 +241,387 @@
     const COORDS = {
       commuterStart: [28.6924, 76.9240],
       commuterEnd: [28.7050, 76.9350],
-      pickupFood: [28.6885, 76.9200],
-      dropFood: [28.7045, 76.9340],
-      pickupNotes: [28.6980, 76.9180],
-      dropNotes: [28.7060, 76.9360]
+      pickup: [28.6885, 76.9200],
+      drop: [28.7045, 76.9340]
     };
 
-    const INITIAL_PARCELS = [
-      {
-        id: "RS-101",
-        title: "2 Tiffin Packs - Sharma Ji Chole Bhature Stall",
-        category: "Street Food",
-        pickup: "Main Market, Railway Road",
-        drop: "GC Bahadurgarh Main Gate",
-        reward: 45,
-        detourKm: 0.4,
-        detourMin: 3,
-        sender: "Ramesh Sharma (Stall Owner)",
-        status: "available",
-        pickupOtp: "4291",
-        dropOtp: "8312",
-        assignedTo: null,
-        coords: {
-          pickup: COORDS.pickupFood,
-          drop: COORDS.dropFood
-        }
-      },
-      {
-        id: "RS-102",
-        title: "BCA 3rd Sem Operating System Notes + USB Drive",
-        category: "Documents",
-        pickup: "Aggarwal Stationary, Sector 6",
-        drop: "GC Bahadurgarh Computer Lab",
-        reward: 40,
-        detourKm: 0.6,
-        detourMin: 4,
-        sender: "Pooja Verma (Student)",
-        status: "available",
-        pickupOtp: "6109",
-        dropOtp: "9451",
-        assignedTo: null,
-        coords: {
-          pickup: COORDS.pickupNotes,
-          drop: COORDS.dropNotes
-        }
-      },
-      {
-        id: "RS-103",
-        title: "Prescription Medicines & Eye Drops",
-        category: "Pharmacy",
-        pickup: "Apollo Chemist, Delhi-Rohtak Road",
-        drop: "Sector 2 Residential Colony",
-        reward: 60,
-        detourKm: 0.5,
-        detourMin: 3,
-        sender: "Dr. Anil Gupta",
-        status: "in_transit",
-        pickupOtp: "5512",
-        dropOtp: "3184",
-        assignedTo: "Vikas Rao",
-        coords: {
-          pickup: [28.6910, 76.9270],
-          drop: [28.6990, 76.9310]
-        }
-      }
-    ];
+    let activeRole = 'sender';
 
-    let parcels = [];
+    const DEFAULT_PARCEL = {
+      id: "RS-101",
+      title: "2 Packs Chole Bhature from Sharma Ji Stall",
+      category: "Street Food",
+      pickup: "Main Market, Railway Road, Bahadurgarh",
+      drop: "Government College Bahadurgarh Main Gate",
+      reward: 45,
+      detourKm: 0.4,
+      detourMin: 3,
+      senderName: "Ramesh Sharma (Stall Owner)",
+      status: "available",
+      pickupOtp: "4291",
+      dropOtp: "8312",
+      assignedCommuter: null
+    };
+
+    let currentParcel = null;
     let map = null;
     let commuterMarker = null;
-    let routeLine = null;
-    let detourLine = null;
-    let currentOtpAction = null;
-    let selectedParcelForMap = null;
-
-    function playChime(type = 'success') {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        if (type === 'success') {
-          osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-          osc.frequency.setValueAtTime(880.00, ctx.currentTime + 0.1);
-          gain.gain.setValueAtTime(0.1, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.4);
-        } else {
-          osc.frequency.setValueAtTime(440, ctx.currentTime);
-          gain.gain.setValueAtTime(0.1, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.2);
-        }
-      } catch(e) {}
-    }
+    let currentOtpType = null;
 
     function init() {
-      const stored = localStorage.getItem("routeshare_v3_parcels");
+      const stored = localStorage.getItem("routeshare_clean_parcel");
       if (stored) {
-        try { parcels = JSON.parse(stored); } catch(e) { parcels = [...INITIAL_PARCELS]; }
+        try { currentParcel = JSON.parse(stored); } catch(e) { currentParcel = { ...DEFAULT_PARCEL }; }
       } else {
-        parcels = JSON.parse(JSON.stringify(INITIAL_PARCELS));
-        saveState();
+        currentParcel = { ...DEFAULT_PARCEL };
+        save();
       }
-
-      renderFeed();
-      renderOrders();
+      renderSenderView();
+      renderCommuterView();
       lucide.createIcons();
     }
 
-    function saveState() {
-      localStorage.setItem("routeshare_v3_parcels", JSON.stringify(parcels));
-      document.getElementById('feed-count').innerText = parcels.filter(p => p.status === 'available').length;
-      document.getElementById('nav-orders-badge').innerText = parcels.filter(p => p.status !== 'delivered').length;
+    function save() {
+      localStorage.setItem("routeshare_clean_parcel", JSON.stringify(currentParcel));
     }
 
-    function resetDemoData() {
-      if (confirm("Reset to default live demo test cases?")) {
-        parcels = JSON.parse(JSON.stringify(INITIAL_PARCELS));
-        saveState();
-        renderFeed();
-        renderOrders();
-        playChime('neutral');
-        alert("Demo data restored!");
-      }
+    function resetData() {
+      currentParcel = { ...DEFAULT_PARCEL };
+      save();
+      renderSenderView();
+      renderCommuterView();
+      if (map) renderMap();
+      alert("Reset to initial demo state!");
     }
 
-    function navigateTo(screenId) {
-      const screens = ['explore', 'map', 'commuter', 'orders'];
-      screens.forEach(s => {
-        document.getElementById(`screen-${s}`).classList.add('hidden');
-        const btn = document.getElementById(`nav-btn-${s}`);
-        btn.classList.remove('text-blue-600', 'font-bold');
-        btn.classList.add('text-slate-400', 'font-medium');
-      });
+    function setRole(role) {
+      activeRole = role;
+      const sBtn = document.getElementById('role-btn-sender');
+      const cBtn = document.getElementById('role-btn-commuter');
+      const sView = document.getElementById('view-sender');
+      const cView = document.getElementById('view-commuter');
 
-      document.getElementById(`screen-${screenId}`).classList.remove('hidden');
-      const activeBtn = document.getElementById(`nav-btn-${screenId}`);
-      activeBtn.classList.remove('text-slate-400', 'font-medium');
-      activeBtn.classList.add('text-blue-600', 'font-bold');
-
-      if (screenId === 'map') {
-        setTimeout(initLeafletMap, 150);
+      if (role === 'sender') {
+        sBtn.className = "py-2 rounded-lg transition flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-xs";
+        cBtn.className = "py-2 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900";
+        sView.classList.remove('hidden');
+        cView.classList.add('hidden');
+        renderSenderView();
+      } else {
+        cBtn.className = "py-2 rounded-lg transition flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-xs";
+        sBtn.className = "py-2 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900";
+        cView.classList.remove('hidden');
+        sView.classList.add('hidden');
+        renderCommuterView();
+        setTimeout(initMapIfNeeded, 150);
       }
       lucide.createIcons();
     }
 
-    function renderFeed() {
-      const container = document.getElementById('parcels-feed-list');
-      container.innerHTML = "";
-
-      const avail = parcels.filter(p => p.status === 'available');
-
-      if (avail.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-xl border border-dashed border-slate-300 p-6 text-center">
-            <p class="text-xs text-slate-500 font-bold">All current parcels are assigned!</p>
-            <button onclick="openPostModal()" class="mt-2 text-xs bg-blue-600 text-white font-bold px-3 py-1.5 rounded-lg">
-              Post a New Parcel
-            </button>
-          </div>
-        `;
-        return;
-      }
-
-      avail.forEach(p => {
-        const card = document.createElement('div');
-        card.className = "bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs hover:border-blue-400 transition";
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
-              ${p.category}
-            </span>
-            <span class="text-sm font-black text-emerald-600">₹${p.reward}</span>
-          </div>
-
-          <h4 class="text-xs font-bold text-slate-900 mt-1.5 leading-snug">${p.title}</h4>
-          <div class="text-[10px] text-slate-400 mt-0.5">By: ${p.sender}</div>
-
-          <div class="mt-2 text-[10px] bg-slate-50 p-2 rounded-lg space-y-1 text-slate-600 border border-slate-100">
-            <div><strong class="text-slate-700">Pickup:</strong> ${p.pickup}</div>
-            <div><strong class="text-slate-700">Drop:</strong> ${p.drop}</div>
-          </div>
-
-          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
-            <div class="text-[10px] text-emerald-700 font-bold flex items-center gap-1">
-              <i data-lucide="corner-down-right" class="w-3 h-3 text-emerald-600"></i>
-              Detour: +${p.detourKm} km (~${p.detourMin}m)
-            </div>
-            <button onclick="viewParcelOnMap('${p.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1 rounded-lg flex items-center gap-1 shadow-xs active:scale-95 transition">
-              <i data-lucide="map-pin" class="w-3 h-3"></i> View on Map
-            </button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-      lucide.createIcons();
-    }
-
-    function initLeafletMap() {
-      if (!map) {
-        map = L.map('leaflet-map', { zoomControl: false }).setView(COORDS.commuterStart, 14);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '© OpenStreetMap'
-        }).addTo(map);
-
-        L.control.zoom({ position: 'topright' }).addTo(map);
-      }
-
-      map.invalidateSize();
-      if (!selectedParcelForMap && parcels.length > 0) {
-        selectedParcelForMap = parcels[0];
-      }
-      renderMapRoute(selectedParcelForMap);
-    }
-
-    function viewParcelOnMap(id) {
-      selectedParcelForMap = parcels.find(item => item.id === id);
-      navigateTo('map');
-    }
-
-    function renderMapRoute(parcel) {
-      if (!map || !parcel) return;
-
-      if (commuterMarker) map.removeLayer(commuterMarker);
-      if (routeLine) map.removeLayer(routeLine);
-      if (detourLine) map.removeLayer(detourLine);
-
-      const start = COORDS.commuterStart;
-      const end = COORDS.commuterEnd;
-      const pick = parcel.coords ? parcel.coords.pickup : COORDS.pickupFood;
-      const drop = parcel.coords ? parcel.coords.drop : COORDS.dropFood;
-
-      const scooterIcon = L.divIcon({
-        className: 'custom-div-icon',
-        html: `<div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm shadow-lg border-2 border-white pulse-avatar">🛵</div>`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
-      });
-      commuterMarker = L.marker(start, { icon: scooterIcon }).addTo(map).bindPopup("<b>Commuter: Aman Kumar</b><br>On regular route");
-
-      const pickIcon = L.divIcon({
-        className: 'custom-div-icon',
-        html: `<div class="w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs shadow-md border-2 border-white font-bold">📍</div>`,
-        iconSize: [28, 28],
-        iconAnchor: [14, 28]
-      });
-      L.marker(pick, { icon: pickIcon }).addTo(map).bindPopup(`<b>Pickup:</b> ${parcel.pickup}`);
-
-      const dropIcon = L.divIcon({
-        className: 'custom-div-icon',
-        html: `<div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shadow-md border-2 border-white font-bold">🏁</div>`,
-        iconSize: [28, 28],
-        iconAnchor: [14, 28]
-      });
-      L.marker(drop, { icon: dropIcon }).addTo(map).bindPopup(`<b>Drop:</b> ${parcel.drop}`);
-
-      routeLine = L.polyline([start, end], {
-        color: '#3b82f6',
-        weight: 4,
-        dashArray: '6, 8',
-        opacity: 0.6
-      }).addTo(map);
-
-      detourLine = L.polyline([start, pick, drop, end], {
-        color: '#10b981',
-        weight: 5,
-        opacity: 0.9
-      }).addTo(map);
-
-      map.fitBounds(detourLine.getBounds(), { padding: [40, 40] });
-
-      document.getElementById('detour-title').innerText = parcel.title;
-      document.getElementById('map-detour-card').classList.remove('hidden');
-    }
-
-    function startLiveGpsSimulation() {
-      if (!selectedParcelForMap || !commuterMarker) return;
-      playChime('neutral');
-
-      const path = [
-        COORDS.commuterStart,
-        selectedParcelForMap.coords ? selectedParcelForMap.coords.pickup : COORDS.pickupFood,
-        selectedParcelForMap.coords ? selectedParcelForMap.coords.drop : COORDS.dropFood,
-        COORDS.commuterEnd
-      ];
-
-      let step = 0;
-      const totalSteps = 40;
-      const btn = document.getElementById('btn-simulate-gps');
-      btn.innerText = "Ride in Progress...";
-      btn.classList.add('opacity-50');
-
-      const interval = setInterval(() => {
-        step++;
-        const t = step / totalSteps;
-        
-        let currentPos;
-        if (t < 0.4) {
-          const subT = t / 0.4;
-          currentPos = [
-            path[0][0] + (path[1][0] - path[0][0]) * subT,
-            path[0][1] + (path[1][1] - path[0][1]) * subT
-          ];
-        } else if (t < 0.8) {
-          const subT = (t - 0.4) / 0.4;
-          currentPos = [
-            path[1][0] + (path[2][0] - path[1][0]) * subT,
-            path[1][1] + (path[2][1] - path[1][1]) * subT
-          ];
-        } else {
-          const subT = (t - 0.8) / 0.2;
-          currentPos = [
-            path[2][0] + (path[3][0] - path[2][0]) * subT,
-            path[2][1] + (path[3][1] - path[2][1]) * subT
-          ];
-        }
-
-        commuterMarker.setLatLng(currentPos);
-
-        if (step >= totalSteps) {
-          clearInterval(interval);
-          btn.innerText = "Simulate Live Ride";
-          btn.classList.remove('opacity-50');
-          playChime('success');
-          alert("Ride completed! Commuter arrived at destination.");
-        }
-      }, 70);
-    }
-
-    function acceptSelectedParcelFromMap() {
-      if (!selectedParcelForMap) return;
-      selectedParcelForMap.status = 'in_transit';
-      selectedParcelForMap.assignedTo = "Aman Kumar (Commuter)";
-      saveState();
-      playChime('success');
-      alert(`Accepted! Parcel ${selectedParcelForMap.id} assigned. Proceeding to Two-Way OTP verification.`);
-      navigateTo('orders');
-    }
-
-    function calculateAndShowOnMap() {
-      playChime('neutral');
-      navigateTo('map');
-    }
-
-    function renderOrders() {
-      const container = document.getElementById('orders-list-container');
-      container.innerHTML = "";
-
-      parcels.forEach(p => {
-        const itemDiv = document.createElement('div');
-        itemDiv.className = "bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2";
-
-        let statusBadge = "";
-        let progress = 15;
-        let actions = "";
-
-        if (p.status === 'available') {
-          statusBadge = `<span class="text-[9px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200">Waiting Commuter</span>`;
-          actions = `<button onclick="acceptParcelDirect('${p.id}')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 rounded-lg text-xs">Accept Delivery</button>`;
-        } else if (p.status === 'in_transit') {
-          progress = 60;
-          statusBadge = `<span class="text-[9px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">In Transit (${p.assignedTo || 'Aman'})</span>`;
-          actions = `
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="openOtpModal('${p.id}', 'pickup')" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-1 shadow-xs">
-                <i data-lucide="key" class="w-3 h-3"></i> Pickup OTP (${p.pickupOtp})
-              </button>
-              <button onclick="openOtpModal('${p.id}', 'drop')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-1 shadow-xs">
-                <i data-lucide="check-circle" class="w-3 h-3"></i> Drop OTP (${p.dropOtp})
-              </button>
-            </div>
-          `;
-        } else {
-          progress = 100;
-          statusBadge = `<span class="text-[9px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">✓ Delivered & Paid</span>`;
-          actions = `
-            <div class="bg-emerald-50 text-emerald-800 text-[10px] font-bold p-2 rounded-lg text-center border border-emerald-200 flex items-center justify-center gap-1">
-              <i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-600"></i> Escrow ₹${p.reward} Credited via Instant UPI Payout
-            </div>
-          `;
-        }
-
-        itemDiv.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-mono font-bold text-slate-400">${p.id}</span>
-            ${statusBadge}
-          </div>
-          <h4 class="text-xs font-bold text-slate-900">${p.title}</h4>
-          
-          <div>
-            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: ${progress}%"></div>
-            </div>
-          </div>
-
-          <div class="text-[10px] text-slate-500 flex justify-between">
-            <span>Reward: <strong class="text-slate-800">₹${p.reward}</strong></span>
-            <span>Escrow Protected</span>
-          </div>
-
-          <div class="pt-1">${actions}</div>
-        `;
-        container.appendChild(itemDiv);
-      });
-      lucide.createIcons();
-    }
-
-    function acceptParcelDirect(id) {
-      const p = parcels.find(item => item.id === id);
-      if (p) {
-        p.status = 'in_transit';
-        p.assignedTo = "Aman Kumar (Commuter)";
-        saveState();
-        renderOrders();
-        playChime('success');
-      }
-    }
-
-    function openPostModal() {
-      document.getElementById('post-parcel-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closePostModal() {
-      document.getElementById('post-parcel-modal').classList.add('hidden');
-    }
-
-    function handlePostParcelSubmit(e) {
+    function handleSenderPost(e) {
       e.preventDefault();
-      const title = document.getElementById('new-item-title').value.trim();
-      const category = document.getElementById('new-item-cat').value;
-      const reward = parseInt(document.getElementById('new-item-reward').value) || 45;
-      const pickup = document.getElementById('new-item-pickup').value.trim();
-      const drop = document.getElementById('new-item-drop').value.trim();
+      const title = document.getElementById('sender-item-title').value.trim();
+      const category = document.getElementById('sender-item-cat').value;
+      const reward = parseInt(document.getElementById('sender-item-reward').value) || 45;
+      const pickup = document.getElementById('sender-item-pickup').value.trim();
+      const drop = document.getElementById('sender-item-drop').value.trim();
 
-      const newP = {
+      currentParcel = {
         id: `RS-${Math.floor(100 + Math.random() * 900)}`,
         title,
         category,
         pickup,
         drop,
         reward,
-        detourKm: 0.5,
+        detourKm: 0.4,
         detourMin: 3,
-        sender: "Diksha (Sender)",
+        senderName: "Diksha (Sender)",
         status: "available",
         pickupOtp: Math.floor(1000 + Math.random() * 9000).toString(),
         dropOtp: Math.floor(1000 + Math.random() * 9000).toString(),
-        assignedTo: null,
-        coords: {
-          pickup: [28.6900, 76.9210],
-          drop: [28.7040, 76.9330]
-        }
+        assignedCommuter: null
       };
 
-      parcels.unshift(newP);
-      saveState();
-      renderFeed();
-      renderOrders();
-      closePostModal();
-      playChime('success');
-      alert(`Success! Parcel ${newP.id} posted to live corridor feed.`);
+      save();
+      renderSenderView();
+      alert(`Success! Parcel ${currentParcel.id} posted. Switch to Commuter Mode to see matching.`);
     }
 
-    function openOtpModal(id, type) {
-      const p = parcels.find(item => item.id === id);
-      if (!p) return;
+    function renderSenderView() {
+      const container = document.getElementById('sender-parcels-container');
+      const p = currentParcel;
 
-      currentOtpAction = { id, type };
-      const modal = document.getElementById('otp-verify-modal');
-      const heading = document.getElementById('otp-modal-heading');
-      const sub = document.getElementById('otp-modal-sub');
-      const displayCode = document.getElementById('otp-display-code');
-      const input = document.getElementById('otp-modal-input');
-      const error = document.getElementById('otp-error');
+      let statusBadge = "";
+      let stepText = "";
+      let otpBox = "";
 
-      error.classList.add('hidden');
+      if (p.status === 'available') {
+        statusBadge = `<span class="bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full animate-ping"></span> Looking for Commuter</span>`;
+        stepText = "Awaiting a college commuter to accept this on their route";
+        otpBox = `
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 flex items-center justify-between">
+            <div>
+              <span class="block text-[10px] font-bold text-blue-900">Your Secret Pickup OTP</span>
+              <span class="text-[10px] text-blue-600">Give this to the commuter when they arrive</span>
+            </div>
+            <span class="text-lg font-mono font-black text-blue-700 tracking-wider">${p.pickupOtp}</span>
+          </div>
+        `;
+      } else if (p.status === 'in_transit') {
+        statusBadge = `<span class="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full">In Transit (${p.assignedCommuter})</span>`;
+        stepText = "Commuter picked up package! On way to destination";
+        otpBox = `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between">
+            <div>
+              <span class="block text-[10px] font-bold text-emerald-900">Receiver's Drop-off OTP</span>
+              <span class="text-[10px] text-emerald-700">Receiver shares this upon delivery</span>
+            </div>
+            <span class="text-lg font-mono font-black text-emerald-700 tracking-wider">${p.dropOtp}</span>
+          </div>
+        `;
+      } else {
+        statusBadge = `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">✓ Delivered & Paid</span>`;
+        stepText = `Successfully delivered by ${p.assignedCommuter}! ₹${p.reward} released.`;
+        otpBox = `
+          <div class="bg-emerald-100 text-emerald-800 text-[11px] font-bold p-2.5 rounded-xl text-center">
+            ✓ Delivery Complete • ₹${p.reward} Escrow Transferred to Commuter
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono font-bold text-slate-400">${p.id}</span>
+            ${statusBadge}
+          </div>
+
+          <h4 class="text-xs font-bold text-slate-900">${p.title}</h4>
+
+          <div class="text-[10px] bg-slate-50 p-2.5 rounded-lg space-y-1 text-slate-600 border border-slate-100">
+            <div><strong class="text-slate-700">Pickup:</strong> ${p.pickup}</div>
+            <div><strong class="text-slate-700">Drop:</strong> ${p.drop}</div>
+          </div>
+
+          <div class="text-[10px] text-slate-500 font-medium">
+            Status: <span class="text-slate-800">${stepText}</span>
+          </div>
+
+          ${otpBox}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderCommuterView() {
+      const container = document.getElementById('commuter-matched-section');
+      const countLabel = document.getElementById('commuter-avail-count');
+      const p = currentParcel;
+
+      if (p.status === 'available') {
+        countLabel.innerText = "1 Parcel Matching Your Route";
+        container.innerHTML = `
+          <div class="bg-white p-3.5 rounded-2xl border border-blue-300 shadow-sm space-y-2.5 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded">
+                DETOUR: +${p.detourKm} KM (~${p.detourMin} MINS)
+              </span>
+              <span class="text-sm font-black text-emerald-600">Earn ₹${p.reward}</span>
+            </div>
+
+            <h4 class="text-xs font-bold text-slate-900">${p.title}</h4>
+            <div class="text-[10px] text-slate-500">From: <strong>${p.senderName}</strong></div>
+
+            <div class="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-600 space-y-0.5">
+              <div>📍 <strong>Pickup:</strong> ${p.pickup}</div>
+              <div>🏁 <strong>Drop:</strong> ${p.drop}</div>
+            </div>
+
+            <button onclick="commuterAcceptParcel()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+              Accept Delivery & Start Route
+            </button>
+          </div>
+        `;
+      } else if (p.status === 'in_transit') {
+        countLabel.innerText = "1 Active Delivery in Progress";
+        container.innerHTML = `
+          <div class="bg-white p-3.5 rounded-2xl border border-amber-300 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                In-Transit Delivery
+              </span>
+              <span class="text-xs font-black text-emerald-600">Payout: ₹${p.reward}</span>
+            </div>
+
+            <h4 class="text-xs font-bold text-slate-900">${p.title}</h4>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="openOtp('pickup')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-[11px] flex items-center justify-center gap-1 shadow-xs">
+                <i data-lucide="key" class="w-3 h-3"></i> Step 1: Pickup OTP
+              </button>
+              <button onclick="openOtp('drop')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-[11px] flex items-center justify-center gap-1 shadow-xs">
+                <i data-lucide="check-circle" class="w-3 h-3"></i> Step 2: Drop OTP
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        countLabel.innerText = "0 Parcels (All Delivered)";
+        container.innerHTML = `
+          <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl text-center space-y-1">
+            <div class="text-xs font-bold text-emerald-800">🎉 Delivery Completed!</div>
+            <div class="text-[11px] text-emerald-700">₹${p.reward} credited to your UPI Wallet for fuel expenses.</div>
+            <button onclick="setRole('sender')" class="mt-2 text-[10px] bg-blue-600 text-white font-bold px-3 py-1 rounded-lg">
+              Switch to Sender to post new parcel
+            </button>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function commuterAcceptParcel() {
+      currentParcel.status = 'in_transit';
+      currentParcel.assignedCommuter = "Aman Kumar (BCA Student)";
+      save();
+      renderCommuterView();
+      renderSenderView();
+      alert("Accepted! Now enter Pickup OTP from the sender at handover.");
+    }
+
+    function initMapIfNeeded() {
+      if (!map) {
+        map = L.map('leaflet-map', { zoomControl: false }).setView(COORDS.commuterStart, 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+        L.control.zoom({ position: 'topright' }).addTo(map);
+      }
+      map.invalidateSize();
+      renderMap();
+    }
+
+    function renderMap() {
+      if (!map) return;
+      map.eachLayer(layer => {
+        if (layer instanceof L.Marker || layer instanceof L.Polyline) {
+          map.removeLayer(layer);
+        }
+      });
+
+      const scooterIcon = L.divIcon({
+        className: 'custom-icon',
+        html: `<div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm shadow-lg border-2 border-white pulse-scooter">🛵</div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+      });
+      commuterMarker = L.marker(COORDS.commuterStart, { icon: scooterIcon }).addTo(map).bindPopup("<b>Aman Kumar (Commuter)</b>");
+
+      const pickIcon = L.divIcon({
+        className: 'custom-icon',
+        html: `<div class="w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs shadow-md border-2 border-white font-bold">📍</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 28]
+      });
+      L.marker(COORDS.pickup, { icon: pickIcon }).addTo(map).bindPopup(`<b>Pickup:</b> Sharma Ji Stall`);
+
+      const dropIcon = L.divIcon({
+        className: 'custom-icon',
+        html: `<div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shadow-md border-2 border-white font-bold">🏁</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 28]
+      });
+      L.marker(COORDS.drop, { icon: dropIcon }).addTo(map).bindPopup(`<b>Drop:</b> GC Bahadurgarh Gate`);
+
+      L.polyline([COORDS.commuterStart, COORDS.commuterEnd], {
+        color: '#3b82f6', weight: 3, dashArray: '6, 8', opacity: 0.6
+      }).addTo(map);
+
+      const detour = L.polyline([COORDS.commuterStart, COORDS.pickup, COORDS.drop, COORDS.commuterEnd], {
+        color: '#10b981', weight: 4, opacity: 0.9
+      }).addTo(map);
+
+      map.fitBounds(detour.getBounds(), { padding: [30, 30] });
+    }
+
+    function simulateRide() {
+      if (!commuterMarker) return;
+      const path = [COORDS.commuterStart, COORDS.pickup, COORDS.drop, COORDS.commuterEnd];
+      let step = 0;
+      const total = 40;
+      const btn = document.getElementById('btn-ride-sim');
+      btn.innerText = "Ride Traveling...";
+
+      const intv = setInterval(() => {
+        step++;
+        const t = step / total;
+        let pos;
+        if (t < 0.4) {
+          const sub = t / 0.4;
+          pos = [path[0][0] + (path[1][0] - path[0][0]) * sub, path[0][1] + (path[1][1] - path[0][1]) * sub];
+        } else if (t < 0.8) {
+          const sub = (t - 0.4) / 0.4;
+          pos = [path[1][0] + (path[2][0] - path[1][0]) * sub, path[1][1] + (path[2][1] - path[1][1]) * sub];
+        } else {
+          const sub = (t - 0.8) / 0.2;
+          pos = [path[2][0] + (path[3][0] - path[2][0]) * sub, path[2][1] + (path[3][1] - path[2][1]) * sub];
+        }
+
+        commuterMarker.setLatLng(pos);
+
+        if (step >= total) {
+          clearInterval(intv);
+          btn.innerText = "Simulate Live Ride";
+          alert("Ride completed! Commuter arrived at destination.");
+        }
+      }, 70);
+    }
+
+    function openOtp(type) {
+      currentOtpType = type;
+      const modal = document.getElementById('otp-modal');
+      const title = document.getElementById('modal-title');
+      const desc = document.getElementById('modal-desc');
+      const codeDisplay = document.getElementById('modal-code-display');
+      const input = document.getElementById('modal-code-input');
+      document.getElementById('modal-error').classList.add('hidden');
 
       if (type === 'pickup') {
-        heading.innerText = "Pickup OTP Verification";
-        sub.innerText = "Sender shares this 4-digit code at parcel pickup";
-        displayCode.innerText = p.pickupOtp;
-        input.value = p.pickupOtp;
+        title.innerText = "Step 1: Pickup OTP";
+        desc.innerText = "Ask Sender for this 4-digit handover code";
+        codeDisplay.innerText = currentParcel.pickupOtp;
+        input.value = currentParcel.pickupOtp;
       } else {
-        heading.innerText = "Final Drop-off OTP";
-        sub.innerText = "Receiver confirms delivery to release escrow";
-        displayCode.innerText = p.dropOtp;
-        input.value = p.dropOtp;
+        title.innerText = "Step 2: Delivery Drop OTP";
+        desc.innerText = "Ask Receiver at college gate for this code";
+        codeDisplay.innerText = currentParcel.dropOtp;
+        input.value = currentParcel.dropOtp;
       }
 
       modal.classList.remove('hidden');
       lucide.createIcons();
     }
 
-    function confirmModalOtp() {
-      if (!currentOtpAction) return;
-      const { id, type } = currentOtpAction;
-      const p = parcels.find(item => item.id === id);
-      if (!p) return;
-
-      const inputVal = document.getElementById('otp-modal-input').value.trim();
-      const expected = (type === 'pickup') ? p.pickupOtp : p.dropOtp;
+    function confirmOtpAction() {
+      const inputVal = document.getElementById('modal-code-input').value.trim();
+      const expected = currentOtpType === 'pickup' ? currentParcel.pickupOtp : currentParcel.dropOtp;
 
       if (inputVal !== expected) {
-        document.getElementById('otp-error').classList.remove('hidden');
+        document.getElementById('modal-error').classList.remove('hidden');
         return;
       }
 
-      document.getElementById('otp-verify-modal').classList.add('hidden');
+      document.getElementById('otp-modal').classList.add('hidden');
 
-      if (type === 'pickup') {
-        alert(`Pickup Handshake Complete! Parcel ${p.id} is now In-Transit.`);
-        playChime('neutral');
+      if (currentOtpType === 'pickup') {
+        alert("✓ Pickup verified! Parcel is now In-Transit on your bike.");
       } else {
-        p.status = 'delivered';
-        saveState();
-        renderOrders();
-        renderFeed();
-        playChime('success');
-        
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
+        currentParcel.status = 'delivered';
+        save();
+        renderCommuterView();
+        renderSenderView();
 
-        alert(`🎉 DELIVERY SUCCESS! Escrow ₹${p.reward} credited to Commuter's account.`);
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        alert(`🎉 DELIVERY SUCCESS! Escrow ₹${currentParcel.reward} released to Commuter wallet.`);
       }
     }
 
